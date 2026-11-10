@@ -1,0 +1,246 @@
+<script setup>
+import { computed, ref } from 'vue'
+
+const categories = ref([
+  { id: 1, name: 'Electronics', description: 'Phones, computers, and accessories', products: 42 },
+  { id: 2, name: 'Clothing', description: 'Apparel for all seasons', products: 36 },
+  { id: 3, name: 'Home & Kitchen', description: 'Essentials for home and cooking', products: 28 },
+  { id: 4, name: 'Books', description: 'Print books and learning materials', products: 19 },
+  { id: 5, name: 'Beauty & Personal Care', description: 'Skincare, cosmetics, and grooming', products: 24 },
+  { id: 6, name: 'Sports & Outdoors', description: 'Fitness, recreation, and outdoor gear', products: 17 },
+  { id: 7, name: 'Toys & Games', description: 'Toys, puzzles, and board games', products: 21 },
+  { id: 8, name: 'Food & Beverages', description: 'Pantry goods, snacks, and drinks', products: 31 },
+  { id: 9, name: 'Health & Wellness', description: 'Wellness and healthcare essentials', products: 14 },
+  { id: 10, name: 'Automotive', description: 'Vehicle accessories and supplies', products: 12 },
+  { id: 11, name: 'Office Supplies', description: 'Stationery and workplace essentials', products: 16 },
+  { id: 12, name: 'Pet Supplies', description: 'Food, toys, and care for pets', products: 18 },
+  { id: 13, name: 'Jewelry & Watches', description: 'Jewelry, watches, and accessories', products: 9 },
+  { id: 14, name: 'Garden & Tools', description: 'Gardening, hardware, and tools', products: 13 },
+  { id: 15, name: 'Furniture', description: 'Furniture and home decor', products: 11 },
+])
+
+const searchQuery = ref('')
+const isFormOpen = ref(false)
+const editingId = ref(null)
+const formError = ref('')
+const form = ref({ name: '', description: '' })
+const nextId = ref(16)
+
+const filteredCategories = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  if (!query) return categories.value
+
+  return categories.value.filter((category) =>
+    `${category.name} ${category.description}`.toLowerCase().includes(query),
+  )
+})
+
+function openCreateForm() {
+  editingId.value = null
+  form.value = { name: '', description: '' }
+  formError.value = ''
+  isFormOpen.value = true
+}
+
+function openEditForm(category) {
+  editingId.value = category.id
+  form.value = { name: category.name, description: category.description }
+  formError.value = ''
+  isFormOpen.value = true
+}
+
+function saveCategory() {
+  const name = form.value.name.trim()
+  const description = form.value.description.trim()
+
+  if (!name) {
+    formError.value = 'Enter a category name.'
+    return
+  }
+
+  const duplicate = categories.value.some(
+    (category) =>
+      category.id !== editingId.value && category.name.toLowerCase() === name.toLowerCase(),
+  )
+  if (duplicate) {
+    formError.value = 'A category with this name already exists.'
+    return
+  }
+
+  if (editingId.value !== null) {
+    const category = categories.value.find((item) => item.id === editingId.value)
+    if (category) {
+      category.name = name
+      category.description = description
+    }
+  } else {
+    categories.value.unshift({
+      id: nextId.value++,
+      name,
+      description,
+      products: 0,
+    })
+  }
+
+  isFormOpen.value = false
+}
+
+function deleteCategory(category) {
+  if (!window.confirm(`Delete "${category.name}"?`)) return
+  categories.value = categories.value.filter((item) => item.id !== category.id)
+}
+</script>
+
+<template>
+  <section class="space-y-6">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-gray-800">Categories</h1>
+        <p class="mt-1 text-sm text-gray-500">Manage your product categories.</p>
+      </div>
+      <button
+        type="button"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+        @click="openCreateForm"
+      >
+        <span aria-hidden="true" class="text-lg leading-none">+</span>
+        Add category
+      </button>
+    </div>
+
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div class="flex flex-col gap-3 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-semibold text-gray-800">All categories</h2>
+          <p class="mt-1 text-sm text-gray-500">{{ categories.length }} categories</p>
+        </div>
+        <label class="relative block w-full sm:max-w-xs">
+          <span class="sr-only">Search categories</span>
+          <svg
+            aria-hidden="true"
+            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M8.5 3a5.5 5.5 0 1 0 3.48 9.76l3.63 3.63a.75.75 0 1 0 1.06-1.06l-3.63-3.63A5.5 5.5 0 0 0 8.5 3ZM4.5 8.5a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <input
+            v-model="searchQuery"
+            type="search"
+            placeholder="Search categories"
+            class="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+          >
+        </label>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <tr>
+              <th scope="col" class="px-5 py-3 font-medium">Category</th>
+              <th scope="col" class="px-5 py-3 font-medium">Description</th>
+              <th scope="col" class="px-5 py-3 text-right font-medium">Products</th>
+              <th scope="col" class="px-5 py-3 text-right font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr v-for="category in filteredCategories" :key="category.id" class="hover:bg-gray-50">
+              <td class="whitespace-nowrap px-5 py-4 font-medium text-gray-800">{{ category.name }}</td>
+              <td class="px-5 py-4 text-gray-500">{{ category.description || '—' }}</td>
+              <td class="whitespace-nowrap px-5 py-4 text-right text-gray-600">{{ category.products }}</td>
+              <td class="whitespace-nowrap px-5 py-4">
+                <div class="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    class="rounded-lg px-3 py-1.5 font-medium text-sky-700 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    :aria-label="`Edit ${category.name}`"
+                    @click="openEditForm(category)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-lg px-3 py-1.5 font-medium text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500"
+                    :aria-label="`Delete ${category.name}`"
+                    @click="deleteCategory(category)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="filteredCategories.length === 0">
+              <td colspan="4" class="px-5 py-12 text-center text-gray-500">
+                No categories match your search.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div
+      v-if="isFormOpen"
+      class="fixed inset-0 z-30 flex items-center justify-center bg-gray-900/40 p-4"
+      @click.self="isFormOpen = false"
+    >
+      <form
+        class="w-full max-w-md space-y-5 rounded-2xl bg-white p-6 shadow-xl"
+        aria-labelledby="category-form-title"
+        @submit.prevent="saveCategory"
+      >
+        <div>
+          <h2 id="category-form-title" class="text-lg font-semibold text-gray-800">
+            {{ editingId === null ? 'Add category' : 'Edit category' }}
+          </h2>
+          <p class="mt-1 text-sm text-gray-500">Enter the category details below.</p>
+        </div>
+
+        <div class="space-y-4">
+          <label class="block space-y-1.5">
+            <span class="text-sm font-medium text-gray-700">Name</span>
+            <input
+              v-model="form.name"
+              autofocus
+              maxlength="60"
+              required
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              placeholder="e.g. Accessories"
+            >
+          </label>
+          <label class="block space-y-1.5">
+            <span class="text-sm font-medium text-gray-700">Description</span>
+            <textarea
+              v-model="form.description"
+              maxlength="160"
+              rows="3"
+              class="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              placeholder="Briefly describe this category"
+            />
+          </label>
+        </div>
+
+        <p v-if="formError" role="alert" class="text-sm text-red-600">{{ formError }}</p>
+        <div class="flex justify-end gap-3">
+          <button
+            type="button"
+            class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            @click="isFormOpen = false"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+          >
+            Save category
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+</template>
