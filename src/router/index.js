@@ -10,6 +10,31 @@ const router = createRouter({
       component: HomeView,
     },
     {
+      path: '/dashboard',
+      name: 'dashboard',
+      redirect: { name: 'home' },
+    },
+    {
+      path: '/categories',
+      name: 'categories',
+      component: () => import('../views/AboutView.vue'),
+    },
+    {
+      path: '/reports',
+      name: 'reports',
+      component: () => import('../views/AboutView.vue'),
+    },
+    {
+      path: '/other-data',
+      name: 'other-data',
+      component: () => import('../views/AboutView.vue'),
+    },
+    {
+      path: '/finance',
+      name: 'finance',
+      component: () => import('../views/AboutView.vue'),
+    },
+    {
       path: '/about',
       name: 'about',
       // route level code-splitting
