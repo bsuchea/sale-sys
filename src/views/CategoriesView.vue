@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const categories = ref([
   { id: 1, name: 'Electronics', description: 'Phones, computers, and accessories', products: 42 },
@@ -20,6 +20,8 @@ const categories = ref([
 ])
 
 const searchQuery = ref('')
+const currentPage = ref(1)
+const pageSize = 5
 const isFormOpen = ref(false)
 const editingId = ref(null)
 const formError = ref('')
@@ -33,6 +35,26 @@ const filteredCategories = computed(() => {
   return categories.value.filter((category) =>
     `${category.name} ${category.description}`.toLowerCase().includes(query),
   )
+})
+
+const pageCount = computed(() => Math.max(1, Math.ceil(filteredCategories.value.length / pageSize)))
+const paginatedCategories = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredCategories.value.slice(start, start + pageSize)
+})
+const firstVisibleCategory = computed(() =>
+  filteredCategories.value.length === 0 ? 0 : (currentPage.value - 1) * pageSize + 1,
+)
+const lastVisibleCategory = computed(() =>
+  Math.min(currentPage.value * pageSize, filteredCategories.value.length),
+)
+
+watch(searchQuery, () => {
+  currentPage.value = 1
+})
+
+watch(pageCount, (count) => {
+  if (currentPage.value > count) currentPage.value = count
 })
 
 function openCreateForm() {
@@ -80,6 +102,7 @@ function saveCategory() {
       description,
       products: 0,
     })
+    currentPage.value = 1
   }
 
   isFormOpen.value = false
@@ -148,7 +171,7 @@ function deleteCategory(category) {
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
-            <tr v-for="category in filteredCategories" :key="category.id" class="hover:bg-gray-50">
+            <tr v-for="category in paginatedCategories" :key="category.id" class="hover:bg-gray-50">
               <td class="whitespace-nowrap px-5 py-4 font-medium text-gray-800">{{ category.name }}</td>
               <td class="px-5 py-4 text-gray-500">{{ category.description || '—' }}</td>
               <td class="whitespace-nowrap px-5 py-4 text-right text-gray-600">{{ category.products }}</td>
@@ -180,6 +203,44 @@ function deleteCategory(category) {
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="flex flex-col gap-3 border-t border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-gray-500">
+          Showing {{ firstVisibleCategory }}–{{ lastVisibleCategory }} of {{ filteredCategories.length }} categories
+        </p>
+        <nav v-if="pageCount > 1" aria-label="Category list pages" class="flex items-center gap-1">
+          <button
+            type="button"
+            class="rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Previous page"
+            :disabled="currentPage === 1"
+            @click="currentPage--"
+          >
+            Previous
+          </button>
+          <button
+            v-for="page in pageCount"
+            :key="page"
+            type="button"
+            class="h-9 min-w-9 rounded-lg px-2 text-sm font-medium transition"
+            :class="currentPage === page ? 'bg-sky-600 text-white' : 'text-gray-600 hover:bg-gray-100'"
+            :aria-label="`Page ${page}`"
+            :aria-current="currentPage === page ? 'page' : undefined"
+            @click="currentPage = page"
+          >
+            {{ page }}
+          </button>
+          <button
+            type="button"
+            class="rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Next page"
+            :disabled="currentPage === pageCount"
+            @click="currentPage++"
+          >
+            Next
+          </button>
+        </nav>
       </div>
     </div>
 
