@@ -179,18 +179,24 @@ function deleteCategory(category) {
                 <div class="flex justify-end gap-2">
                   <button
                     type="button"
-                    class="rounded-lg px-3 py-1.5 font-medium text-sky-700 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-sky-700 hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
                     :aria-label="`Edit ${category.name}`"
                     @click="openEditForm(category)"
                   >
+                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M13.586 3.586a2 2 0 0 1 2.828 2.828l-8.5 8.5a1 1 0 0 1-.464.263l-3.5 1a.5.5 0 0 1-.618-.618l1-3.5a1 1 0 0 1 .263-.464l8.99-8.01Zm-1.172 1.172-8 8-.586 2.05 2.05-.586 8-8-1.464-1.464Z" />
+                    </svg>
                     Edit
                   </button>
                   <button
                     type="button"
-                    class="rounded-lg px-3 py-1.5 font-medium text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500"
+                    class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500"
                     :aria-label="`Delete ${category.name}`"
                     @click="deleteCategory(category)"
                   >
+                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M8.5 2a1 1 0 0 0-.894.553L7.382 3H4a1 1 0 1 0 0 2h.293l.853 10.245A2 2 0 0 0 7.14 17h5.72a2 2 0 0 0 1.994-1.755L15.707 5H16a1 1 0 1 0 0-2h-3.382l-.224-.447A1 1 0 0 0 11.5 2h-3Zm.118 1h2.764l.5 1h-3.764l.5-1Zm-2.32 2 .83 9.885a1 1 0 0 0 .997.875h3.75a1 1 0 0 0 .997-.875L13.707 5H6.298Z" clip-rule="evenodd" />
+                    </svg>
                     Delete
                   </button>
                 </div>
