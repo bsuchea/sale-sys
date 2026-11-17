@@ -27,6 +27,14 @@
                     </RouterLink>
                 </li>
                 <li>
+                    <RouterLink :to="{ name: 'products' }" class="px-4 py-3 flex items-center space-x-4 rounded-md text-gray-600 group" active-class="rounded-xl text-white bg-gradient-to-r from-sky-600 to-cyan-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2H3V4zM3 8h14v8a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm4 2v2h2v-2H7z" />
+                        </svg>
+                        <span class="group-hover:text-gray-700">Products</span>
+                    </RouterLink>
+                </li>
+                <li>
                     <RouterLink :to="{ name: 'categories' }" class="px-4 py-3 flex items-center space-x-4 rounded-md text-gray-600 group" active-class="rounded-xl text-white bg-gradient-to-r from-sky-600 to-cyan-400">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                             <path class="fill-current text-gray-300 group-hover:text-cyan-300" fill-rule="evenodd" d="M2 6a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1H8a3 3 0 00-3 3v1.5a1.5 1.5 0 01-3 0V6z" clip-rule="evenodd" />

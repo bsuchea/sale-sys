@@ -15,6 +15,12 @@ const router = createRouter({
       redirect: { name: 'home' },
     },
     {
+      path: '/products',
+      name: 'products',
+      component: () => import('../views/ProductsView.vue'),
+      meta: { title: 'Products' },
+    },
+    {
       path: '/categories',
       name: 'categories',
       component: () => import('../views/CategoriesView.vue'),
