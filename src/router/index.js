@@ -21,6 +21,18 @@ const router = createRouter({
       meta: { title: 'Products' },
     },
     {
+      path: '/products/new',
+      name: 'product-create',
+      component: () => import('../views/ProductFormView.vue'),
+      meta: { title: 'Add product' },
+    },
+    {
+      path: '/products/:id/edit',
+      name: 'product-edit',
+      component: () => import('../views/ProductFormView.vue'),
+      meta: { title: 'Edit product' },
+    },
+    {
       path: '/categories',
       name: 'categories',
       component: () => import('../views/CategoriesView.vue'),
