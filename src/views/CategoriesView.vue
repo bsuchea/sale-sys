@@ -19,7 +19,7 @@ const categories = ref([
   { id: 15, name: 'Furniture', description: 'Furniture and home decor', products: 11 },
 ])
 
-const searchQuery = ref(''
+const searchQuery = ref('')
 const currentPage = ref(1)
 const pageSize = 5
 const isFormOpen = ref(false)
